@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearWealth - Smart Finance Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-container" class="auth-container active">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h2><i class="fa-solid fa-wallet"></i> ClearWealth</h2>
+                <p id="auth-subtitle">Welcome back! Please login to your account.</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="login-username" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn">Login</button>
+                <p class="auth-switch">Don't have an account? <span onclick="toggleAuth('register')">Register here</span></p>
+                <p id="login-error" class="auth-error"></p>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="form-register" class="auth-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="reg-username" placeholder="Choose Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="reg-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="reg-password" placeholder="Create Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn">Create Account</button>
+                <p class="auth-switch">Already have an account? <span onclick="toggleAuth('login')">Login here</span></p>
+                <p id="reg-error" class="auth-error"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP DASHBOARD (Hidden by default) -->
+    <div id="app-wrapper" class="app-container hidden">
+        <aside class="sidebar">
+            <div class="logo"><h2><i class="fa-solid fa-wallet"></i> ClearWealth</h2></div>
+            
+            <!-- User Profile Snippet -->
+            <div class="user-profile">
+                <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                <p id="display-username">User</p>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active" onclick="switchTab('dashboard')"><i class="fa-solid fa-house"></i> Dashboard</li>
+                <li onclick="switchTab('income')"><i class="fa-solid fa-arrow-trend-up"></i> Income</li>
+                <li onclick="switchTab('expenses')"><i class="fa-solid fa-arrow-trend-down"></i> Expenses</li>
+                <li onclick="switchTab('invest')"><i class="fa-solid fa-chart-pie"></i> Invest</li>
+                <li onclick="switchTab('savings')"><i class="fa-solid fa-piggy-bank"></i> Savings</li>
+                <li onclick="switchTab('bills')"><i class="fa-solid fa-file-invoice-dollar"></i> Bills</li>
+                <li onclick="switchTab('reports')"><i class="fa-solid fa-chart-line"></i> Reports</li>
+                <li onclick="switchTab('ai')"><i class="fa-solid fa-robot"></i> AI Advisor</li>
+            </ul>
+            
+            <div class="logout-container">
+                <button onclick="logoutUser()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- DASHBOARD SECTION -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="header-top">
+                    <h2>Financial Overview</h2>
+                    <p id="current-date"></p>
+                </div>
+                
+                <div class="cards-grid">
+                    <div class="card" style="border-bottom: 4px solid #3498db;">
+                        <div class="card-icon"><i class="fa-solid fa-scale-balanced" style="color: #3498db;"></i></div>
+                        <h3>Net Balance</h3>
+                        <h2 id="dash-balance">₹0</h2>
+                    </div>
+                    <div class="card" style="border-bottom: 4px solid #2ecc71;">
+                        <div class="card-icon"><i class="fa-solid fa-arrow-trend-up" style="color: #2ecc71;"></i></div>
+                        <h3>Total Income</h3>
+                        <h2 id="dash-income">₹0</h2>
+                    </div>
+                    <div class="card" style="border-bottom: 4px solid #e74c3c;">
+                        <div class="card-icon"><i class="fa-solid fa-arrow-trend-down" style="color: #e74c3c;"></i></div>
+                        <h3>Total Expenses</h3>
+                        <h2 id="dash-expenses">₹0</h2>
+                    </div>
+                    <div class="card" style="border-bottom: 4px solid #f1c40f;">
+                        <div class="card-icon"><i class="fa-solid fa-piggy-bank" style="color: #f1c40f;"></i></div>
+                        <h3>Total Savings</h3>
+                        <h2 id="dash-savings">₹0</h2>
+                    </div>
+                </div>
+
+                <div class="dashboard-middle">
+                    <div class="panel">
+                        <h3>Expense Breakdown</h3>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="expenseBreakdownChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <h3>Budget Progress (50-30-20)</h3>
+                        <div class="progress-wrapper">
+                            <p>Needs (50% of Income) - Spent: <span id="prog-needs-text">₹0</span></p>
+                            <div class="progress-bar"><div id="prog-needs" class="progress-fill" style="width: 0%; background: #e74c3c;"></div></div>
+                        </div>
+                        <div class="progress-wrapper">
+                            <p>Wants (30% of Income) - Spent: <span id="prog-wants-text">₹0</span></p>
+                            <div class="progress-bar"><div id="prog-wants" class="progress-fill" style="width: 0%; background: #f39c12;"></div></div>
+                        </div>
+                        <div class="progress-wrapper">
+                            <p>Savings (20% of Income) - Saved: <span id="prog-savings-text">₹0</span></p>
+                            <div class="progress-bar"><div id="prog-savings" class="progress-fill" style="width: 0%; background: #2ecc71;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Recent Transactions</h3>
+                    <ul id="dash-recent-list" class="data-list"></ul>
+                </div>
+            </section>
+
+            <!-- INCOME SECTION -->
+            <section id="view-income" class="view-section">
+                <h2>Manage Income</h2>
+                <div class="panel">
+                    <form id="form-income" class="data-form">
+                        <input type="number" id="inc-amount" placeholder="Amount (₹)" required>
+                        <input type="text" id="inc-type" placeholder="Type (e.g., Salary, Freelance)" required>
+                        <input type="text" id="inc-source" placeholder="Source (e.g., Company Name)" required>
+                        <button type="submit" class="btn btn-primary">Add Income</button>
+                    </form>
+                </div>
+                <h3>Recent Incomes</h3>
+                <ul id="list-income" class="data-list"></ul>
+            </section>
+
+            <!-- EXPENSES SECTION -->
+            <section id="view-expenses" class="view-section">
+                <h2>Manage Expenses</h2>
+                <div class="panel">
+                    <form id="form-expense" class="data-form">
+                        <input type="number" id="exp-amount" placeholder="Amount (₹)" required>
+                        <select id="exp-category" required>
+                            <option value="Shopping">Shopping (Wants)</option>
+                            <option value="Travelling">Travelling (Needs)</option>
+                            <option value="Groceries">Groceries (Needs)</option>
+                            <option value="Entertainment">Entertainment (Wants)</option>
+                            <option value="Food & Dining">Food & Dining (Wants)</option>
+                            <option value="Others">Others (Wants)</option>
+                        </select>
+                        <input type="text" id="exp-desc" placeholder="Brief Description" required>
+                        <button type="submit" class="btn btn-red">Add Expense</button>
+                    </form>
+                </div>
+                <h3>Recent Expenses</h3>
+                <ul id="list-expense" class="data-list"></ul>
+            </section>
+
+            <!-- INVEST SECTION -->
+            <section id="view-invest" class="view-section">
+                <h2>Investment Calculators</h2>
+                <div class="calc-grid">
+                    <div class="panel">
+                        <h3>SIP Calculator</h3>
+                        <input type="number" id="sip-amount" placeholder="Monthly Investment (₹)">
+                        <input type="number" id="sip-rate" placeholder="Expected Return (%)">
+                        <input type="number" id="sip-time" placeholder="Time Period (Years)">
+                        <button onclick="calcSIP()" class="btn btn-primary">Calculate SIP</button>
+                        <div class="result-box"><p id="sip-result">Total Value: ₹0</p></div>
+                    </div>
+                    <div class="panel">
+                        <h3>Lumpsum Calculator</h3>
+                        <input type="number" id="lum-amount" placeholder="Total Investment (₹)">
+                        <input type="number" id="lum-rate" placeholder="Expected Return (%)">
+                        <input type="number" id="lum-time" placeholder="Time Period (Years)">
+                        <button onclick="calcLum()" class="btn btn-primary">Calculate Lumpsum</button>
+                        <div class="result-box"><p id="lum-result">Total Value: ₹0</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SAVINGS SECTION -->
+            <section id="view-savings" class="view-section">
+                <h2>Savings Goals</h2>
+                <div class="panel">
+                    <form id="form-saving" class="data-form">
+                        <input type="text" id="sav-name" placeholder="Goal Name" required>
+                        <input type="number" id="sav-target" placeholder="Target Amount (₹)" required>
+                        <input type="number" id="sav-current" placeholder="Current Savings (₹)" required>
+                        <input type="date" id="sav-date" required>
+                        <input type="text" id="sav-category" placeholder="Category" required>
+                        <button type="submit" class="btn btn-green">Create Goal</button>
+                    </form>
+                </div>
+                <h3>Active Goals</h3>
+                <ul id="list-saving" class="data-list"></ul>
+            </section>
+
+            <!-- BILLS SECTION -->
+            <section id="view-bills" class="view-section">
+                <h2>Bills & EMI Reminders</h2>
+                <div class="panel">
+                    <form id="form-bill" class="data-form">
+                        <input type="text" id="bill-name" placeholder="Bill/EMI Name" required>
+                        <input type="number" id="bill-amount" placeholder="Amount (₹)" required>
+                        <input type="date" id="bill-date" required>
+                        <select id="bill-category" required>
+                            <option value="Utilities">Utilities</option>
+                            <option value="Rent">Rent</option>
+                            <option value="Loan/EMI">Loan/EMI</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <button type="submit" class="btn btn-purple">Add Reminder</button>
+                    </form>
+                </div>
+                <h3>Pending Bills</h3>
+                <ul id="list-bill" class="data-list"></ul>
+            </section>
+
+            <!-- REPORTS SECTION -->
+            <section id="view-reports" class="view-section">
+                <div id="report-content" class="panel">
+                    <h2>Monthly Financial Report</h2>
+                    <div class="chart-container" style="height: 350px; margin-top: 20px;">
+                        <canvas id="reportChart"></canvas>
+                    </div>
+                </div>
+                <button onclick="downloadPDF()" class="btn btn-primary" style="margin-top:20px;"><i class="fa-solid fa-download"></i> Download PDF Report</button>
+            </section>
+
+            <!-- AI ADVISOR SECTION -->
+            <section id="view-ai" class="view-section">
+                <h2>AI Financial Advisor</h2>
+                <div class="panel ai-advisor-panel">
+                    <div class="ai-header">
+                        <div class="ai-icon"><i class="fa-solid fa-robot"></i></div>
+                        <h3>Personalized Insights</h3>
+                    </div>
+                    <div class="ai-content">
+                        <p id="ai-insight-text">Analyzing your financial data to provide intelligent recommendations...</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
